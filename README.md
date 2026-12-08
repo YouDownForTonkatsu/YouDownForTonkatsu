@@ -108,13 +108,11 @@
 
 ### Timeline
 
-```
-2026.12  Swimming Starter 운영 중 · 가입자 127명
-2025.04  글로벌아카데미 차세대 AI 예측 Solution 개발 과정 (~ 2025.10)
-2025.02  연성대학교 정보통신과 졸업
-2024.12  AI 활용 우수사례 경진대회 은상 — 수어 번역 안경
-```
+| | |
+| --- | --- |
+| **2026.12** | Swimming Starter 운영 중 · 가입자 127명 |
+| **2025.04** | 글로벌아카데미 차세대 AI 예측 Solution 개발 과정 (~ 2025.10) |
+| **2025.02** | 연성대학교 정보통신과 졸업 |
+| **2024.12** | AI 활용 우수사례 경진대회 은상 — 수어 번역 안경 |
 
 <br/>
-
-<img src="https://github-readme-stats.vercel.app/api/top-langs/?username=YouDownForTonkatsu&layout=compact&hide_border=true&bg_color=0D1117&title_color=5FD8E8&text_color=B9D2DB&langs_count=6" height="140" />
