@@ -1,9 +1,9 @@
-<img src="./assets/header.svg" width="100%" alt="이용범 Lee Yongbeom — Mobile Developer. 지금 Swimming Starter 운영 중, 가입자 127명" />
+<img src="./assets/header.svg" width="100%" alt="이용범 Lee Yongbeom — Mobile Developer. 지금 Swimming Starter 운영 중" />
 
 <br/>
 
-Flutter 앱, Spring Boot 서버, React 관리자 웹까지 한 서비스를 처음부터 끝까지 만들고 있습니다.<br/>
-스토어 심사, 결제, 푸시, 보안 결함처럼 출시 뒤에 생기는 문제를 실기기 로그로 끝까지 추적하는 걸 좋아합니다.
+Flutter로 앱을 만들고, Spring Boot와 React로 그 앱의 서버와 관리자 화면까지 직접 붙입니다.<br/>
+지금은 2인 팀으로 수영 훈련 앱 **Swimming Starter**를 운영하며, 매주 사용자 숫자를 보고 다음 작업을 정합니다.
 
 <br/>
 
