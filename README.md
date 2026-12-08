@@ -9,7 +9,7 @@ Flutter로 앱을 만들고, Spring Boot와 React로 그 앱의 서버와 관리
 
 <p>
   <a href="https://play.google.com/store/apps/details?id=com.zalmuk.swim"><img src="./assets/p1.svg" width="49%" alt="01 Swimming Starter — Flutter 앱 · 관리자 웹 주 개발" /></a>
-  <a href="https://github.com/G-MainProject/3team/tree/main/Python/Prediction"><img src="./assets/p2.svg" width="49%" alt="02 주가 이슈 트래커 — 뉴스 감성분석 · Gemini 분석" /></a>
+  <a href="https://github.com/G-MainProject/3team"><img src="./assets/p2.svg" width="49%" alt="02 주가 이슈 트래커 — 뉴스 감성분석 · Gemini 분석" /></a>
 </p>
 <p>
   <a href="https://github.com/achievebin/scenee"><img src="./assets/p3.svg" width="49%" alt="03 Scenee — 계정 찾기 · 공지 · 이벤트 백엔드" /></a>
