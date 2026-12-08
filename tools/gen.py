@@ -1,8 +1,17 @@
 """Generates the SVG cards used in README.md. Run: python tools/gen.py"""
+import json
 import os
 from html import escape
 
-OUT = os.path.join(os.path.dirname(__file__), '..', 'assets')
+ROOT = os.path.join(os.path.dirname(__file__), '..')
+OUT = os.path.join(ROOT, 'assets')
+STATS = os.path.join(ROOT, 'data', 'stats.json')
+
+
+def users():
+    """가입자 수: data/stats.json (GitHub Actions가 매일 갱신)"""
+    with open(STATS, encoding='utf-8') as f:
+        return int(json.load(f)['totalUsers'])
 BG, PANEL, INK, SUB, MUTED, AQUA, CORAL, LINE = '#0B1620', '#0F1E2B', '#EEF5F8', '#A9BFCB', '#5F7A89', '#4FD1E0', '#FF7A59', '#1E3242'
 SANS = "font-family=\"Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', 'Segoe UI', sans-serif\""
 MONO = "font-family=\"'JetBrains Mono', SFMono-Regular, Consolas, 'Liberation Mono', monospace\""
@@ -54,8 +63,9 @@ def header():
     b.append(t(px + 42, py + 39, 'NOW', 14, MUTED, 700, mono=True, extra='letter-spacing="2"'))
     b.append(t(px + 24, py + 84, 'Swimming Starter', 26, INK, 800))
     b.append(t(px + 24, py + 114, '수영 훈련 앱 · 2인 팀 운영 중', 16, SUB))
-    b.append(t(px + 24, py + 164, '127', 34, AQUA, 800))
-    b.append(t(px + 90, py + 164, '가입자 · App Store · Google Play', 14, MUTED))
+    n = f'{users():,}'
+    b.append(t(px + 24, py + 164, n, 34, AQUA, 800))
+    b.append(t(px + 24 + w(n, 34) + 14, py + 164, '가입자 · App Store · Google Play', 14, MUTED))
     b.append('</g>')
     save('header.svg', ''.join(b), W, H)
 

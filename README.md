@@ -1,4 +1,4 @@
-<img src="./assets/header.svg" width="100%" alt="이용범 Lee Yongbeom — Mobile Developer. 지금 Swimming Starter 운영 중, 가입자 127명" />
+<img src="./assets/header.svg" width="100%" alt="이용범 Lee Yongbeom — Mobile Developer. 지금 Swimming Starter 운영 중" />
 
 <br/>
 
