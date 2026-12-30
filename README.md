@@ -62,8 +62,3 @@
   <a href="mailto:dldydqja369@gmail.com"><img src="./assets/badge-gmail.svg" height="30" alt="이메일 보내기" /></a>
 </p>
 
-<p align="center">
-  연성대학교 정보통신과 졸업 (2025.02)<br/>
-  글로벌아카데미 차세대 AI 예측 Solution 개발 과정 (2025.04 ~ 2025.10)<br/>
-  AI 활용 우수사례 경진대회 은상 (2024.12)
-</p>
