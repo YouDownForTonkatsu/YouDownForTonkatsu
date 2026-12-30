@@ -1,4 +1,4 @@
-"""README용 SVG 카드 생성기.
+"""README용 SVG(배너 · 기술 배지 · 프로젝트 카드) 생성기.
 
 글꼴(Pretendard, JetBrains Mono)을 쓰인 글자만 잘라 SVG 안에 넣기 때문에
 보는 사람 컴퓨터에 글꼴이 없어도 똑같이 보입니다.
@@ -8,6 +8,7 @@
 import base64
 import io
 import os
+import re
 from html import escape
 
 from fontTools.subset import Options, Subsetter
@@ -16,7 +17,7 @@ from fontTools.ttLib import TTFont
 ROOT = os.path.join(os.path.dirname(__file__), '..')
 OUT = os.path.join(ROOT, 'assets')
 FONTS = os.path.join(os.path.dirname(__file__), 'fonts')
-SCREENS = os.path.join(os.path.dirname(__file__), 'screens')
+ICONS = os.path.join(os.path.dirname(__file__), 'icons')
 
 FONT_FILES = {
     ('sans', 400): 'Pretendard-Regular.otf',
@@ -29,8 +30,7 @@ FONT_FILES = {
 FAMILY = {'sans': 'Pret', 'mono': 'JBM'}
 FALLBACK = {'sans': "'Apple SD Gothic Neo','Malgun Gothic',sans-serif", 'mono': 'Consolas,monospace'}
 
-BG, PANEL, INK, SUB, MUTED, AQUA, CORAL, LINE = (
-    '#0A141D', '#0E1C28', '#F1F6F9', '#A8BDC9', '#5E7888', '#56D2E1', '#FF7A59', '#1C3040')
+PAPER, INK, SUB, SKY = '#F7F9FB', '#16202A', '#52636F', '#8FD0F7'
 
 _fonts = {}
 _used = {}
@@ -83,141 +83,77 @@ def font_css():
     return ''.join(rules)
 
 
-def chips(x, y, items, size=12.5):
-    out, cx, h = [], x, round(size * 2.25)
-    for it in items:
-        cw = measure(it, size, 'mono', 500) + 28
-        out.append(f'<rect x="{cx:.1f}" y="{y}" width="{cw:.1f}" height="{h}" rx="{h / 2}" fill="none" stroke="{LINE}" stroke-width="1.5"/>')
-        out.append(t(cx + cw / 2, y + h / 2 + size * 0.35, it, size, SUB, 500, 'mono', 'middle'))
-        cx += cw + 8
-    return ''.join(out)
-
-
-def save(name, body, W, H, extra_css=''):
-    css = font_css() + extra_css
+def save(name, body, W, H, r=18):
     svg = (f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}">'
-           f'<style>{css}</style>'
-           f'<defs><clipPath id="r"><rect width="{W}" height="{H}" rx="18"/></clipPath></defs>'
+           f'<style>{font_css()}</style>'
+           f'<defs><clipPath id="r"><rect width="{W}" height="{H}" rx="{r}"/></clipPath></defs>'
            f'<g clip-path="url(#r)">{body}</g></svg>')
-    with open(os.path.join(OUT, name), 'w', encoding='utf-8') as f:
+    with open(os.path.join(OUT, name + '.svg'), 'w', encoding='utf-8') as f:
         f.write(svg)
     _used.clear()
 
 
-def screen(name, x, y, w, cls=''):
-    """앱 화면 사진을 휴대폰 모양으로 잘라 넣는다. (tools/screens/*.jpg, 440x845)"""
-    with open(os.path.join(SCREENS, name + '.jpg'), 'rb') as f:
-        b64 = base64.b64encode(f.read()).decode()
-    h, r = w * 845 / 440, w * 0.125
-    return (f'<g class="{cls}"><clipPath id="{name}"><rect x="{x}" y="{y}" width="{w}" height="{h:.1f}" rx="{r:.1f}"/></clipPath>'
-            f'<image href="data:image/jpeg;base64,{b64}" x="{x}" y="{y}" width="{w}" height="{h:.1f}" clip-path="url(#{name})"/>'
-            f'<rect x="{x}" y="{y}" width="{w}" height="{h:.1f}" rx="{r:.1f}" fill="none" stroke="#2B4557" stroke-width="5"/></g>')
+def banner():
+    W, H = 1200, 380
+    b = [f'<rect width="{W}" height="{H}" fill="{PAPER}"/>',
+         f'<path d="M0 0H{W}V{H}Z" fill="{SKY}"/>',
+         t(W / 2, 214, '이용범', 150, INK, 800, anchor='middle', spacing=-6),
+         t(W / 2, 278, 'Flutter · Android Developer', 32, INK, 500, anchor='middle', spacing=-0.5)]
+    save('banner', ''.join(b), W, H)
 
 
-def header():
-    W, H = 1200, 480
-    b = [f'<rect width="{W}" height="{H}" fill="{BG}"/>']
-    for y in (96, 192, 288, 384):
-        b.append(f'<line x1="0" y1="{y}" x2="{W}" y2="{y}" stroke="{AQUA}" stroke-width="2" stroke-dasharray="16 12" opacity="0.1"/>')
-    b.append(t(64, 104, 'FLUTTER · ANDROID DEVELOPER', 19, AQUA, 700, 'mono', spacing=2))
-    b.append(t(60, 200, '이용범', 88, INK, 800, spacing=-3))
-    b.append(t(64, 256, '수영 훈련 앱을 2인 팀으로 만들어', 27, SUB, 500, spacing=-0.5))
-    b.append(t(64, 294, '두 스토어에 출시하고 운영합니다', 27, SUB, 500, spacing=-0.5))
-    x = 64
-    for num, lab in (('127명', '가입자'), ('2곳', 'App Store · Google Play'), ('2인', '개발 팀')):
-        b.append(t(x, 388, num, 42, INK, 800, spacing=-1.5))
-        b.append(t(x, 420, lab, 18, SUB, 500, spacing=-0.2))
-        x += max(measure(num, 42, 'sans', 800), measure(lab, 18, 'sans', 500)) + 44
-    b.append(f'<g class="m"><rect x="64" y="448" width="72" height="6" rx="3" fill="{CORAL}"/></g>')
-    b.append(screen('home', 668, 112, 226))
-    b.append(screen('timer', 916, 48, 226))
-    # 움직임은 장식인 코랄색 막대에만 쓰고, 글자는 처음부터 보이게 둔다.
-    save('header.svg', ''.join(b), W, H,
-         '.m{animation:m 7s ease-in-out infinite}@keyframes m{0%,100%{transform:translateX(0)}50%{transform:translateX(440px)}}'
-         '@media (prefers-reduced-motion:reduce){.m{animation:none}}')
+def badge(name, label, color, icon, fg='#FFFFFF'):
+    with open(os.path.join(ICONS, icon + '.svg'), encoding='utf-8') as f:
+        path = re.search(r'<path d="([^"]+)"', f.read()).group(1)
+    size, H = 14, 30
+    W = round(34 + measure(label, size, 'sans', 700) + 11)
+    save(name, f'<rect width="{W}" height="{H}" fill="{color}"/>'
+         f'<path transform="translate(10 7) scale(.6667)" d="{path}" fill="{fg}"/>'
+         + t(34, 20, label, size, fg, 700), W, H, r=4)
 
 
-def button(name, label, hot=False):
-    W, H = 288, 72
-    b = [f'<rect width="{W}" height="{H}" fill="{CORAL if hot else PANEL}"/>',
-         t(W / 2, 45, label, 24, BG if hot else INK, 700, anchor='middle', spacing=-0.3)]
+def card(name, period, title, desc, role):
+    W, H = 600, 250
+    b = [f'<rect x="1" y="1" width="{W - 2}" height="{H - 2}" rx="17" fill="{PAPER}" stroke="#D5DEE5" stroke-width="2"/>',
+         t(36, 56, period, 19, SUB, 500, spacing=-0.2),
+         t(35, 108, title, 38, INK, 800, spacing=-1.2),
+         t(36, 150, desc, 22, SUB, 500, spacing=-0.5),
+         f'<rect x="36" y="181" width="5" height="30" fill="{SKY}"/>',
+         t(54, 204, role, 22, INK, 700, spacing=-0.5)]
     save(name, ''.join(b), W, H)
 
 
-def watch():
-    """화면이 꺼진 워치의 출발 진동 지연, 수정 전과 후."""
-    W, H = 1200, 330
-    b = [f'<rect width="{W}" height="{H}" fill="{PANEL}"/>',
-         t(48, 68, '화면이 꺼진 워치의 출발 진동 지연', 28, INK, 800, spacing=-0.6),
-         t(W - 48, 66, '개발 중인 앱 · 실기기 테스트', 19, SUB, 500, anchor='end', spacing=-0.2)]
-    full = 700
-    b.append(t(48, 152, '수정 전', 23, SUB, 500))
-    b.append(f'<rect x="150" y="124" width="{full * 15 / 23:.1f}" height="42" fill="{CORAL}"/>')
-    b.append(f'<rect x="{150 + full * 15 / 23:.1f}" y="124" width="{full * 8 / 23:.1f}" height="42" fill="{CORAL}" opacity="0.45"/>')
-    b.append(t(876, 160, '15~23초', 42, CORAL, 800, spacing=-1))
-    b.append(t(48, 236, '수정 후', 23, SUB, 500))
-    b.append(f'<rect x="150" y="208" width="3" height="42" fill="{AQUA}"/>')
-    b.append(t(876, 244, '0.04초 이내', 42, AQUA, 800, spacing=-1))
-    b.append(t(48, 296, '실기기 로그로 삼성 배터리 관리가 앱을 멈추는 것을 확인하고, 출발 시각마다 AlarmManager로 깨우게 변경', 20, SUB, 400, spacing=-0.4))
-    save('watch.svg', ''.join(b), W, H)
-
-
-def card(name, period, title, desc, roles, stack, link):
-    W, H = 600, 372
-    b = [f'<rect width="{W}" height="{H}" fill="{PANEL}"/>',
-         t(36, 58, period, 18, SUB, 500, spacing=-0.1),
-         t(35, 108, title, 35, INK, 800, spacing=-1),
-         t(36, 148, desc, 20, SUB, 400, spacing=-0.4)]
-    for i, r in enumerate(roles):
-        y = 204 + i * 34
-        b.append(f'<rect x="36" y="{y - 8}" width="10" height="3" rx="1.5" fill="{CORAL}"/>')
-        b.append(t(58, y, r, 20, INK, 500, spacing=-0.4))
-    b.append(chips(36, H - 72, stack, 16))
-    b.append(t(W - 36, H - 49, link, 18, AQUA, 700, anchor='end'))
-    save(name, ''.join(b), W, H)
-
-
-def stack():
-    W, H = 1200, 262
-    cols = [('앱 · 워치', ['Flutter · Dart', 'Riverpod', 'Kotlin', 'Compose for Wear OS']),
-            ('서버 · DB', ['Spring Boot · JWT', 'PostgreSQL · MySQL', 'Node.js · Express', 'Django']),
-            ('웹 · 연동', ['React', 'FCM', 'RevenueCat · AdMob', 'Gemini API']),
-            ('운영 · 도구', ['AWS EC2 · S3', 'adb 로그 분석', 'Git', 'Claude Code'])]
-    b = [f'<rect width="{W}" height="{H}" fill="{PANEL}"/>']
-    cw = (W - 72) / 4
-    for i, (lab, items) in enumerate(cols):
-        x = 44 + i * cw
-        if i:
-            b.append(f'<line x1="{x - 22:.1f}" y1="40" x2="{x - 22:.1f}" y2="{H - 40}" stroke="{LINE}" stroke-width="1.5"/>')
-        b.append(t(x, 62, lab, 19, AQUA, 700))
-        for j, it in enumerate(items):
-            b.append(t(x, 108 + j * 37, it, 23, INK if j == 0 else SUB, 700 if j == 0 else 400, spacing=-0.4))
-    save('stack.svg', ''.join(b), W, H)
-
+BADGES = [
+    ('flutter', 'Flutter', '#02569B', 'flutter'), ('dart', 'Dart', '#0175C2', 'dart'),
+    ('kotlin', 'Kotlin', '#7F52FF', 'kotlin'), ('android', 'Android', '#3DDC84', 'android', '#16202A'),
+    ('compose', 'Jetpack Compose', '#3367D6', 'jetpackcompose'),
+    ('java', 'Java', '#C74634', 'openjdk'), ('spring', 'Spring Boot', '#6DB33F', 'springboot', '#16202A'),
+    ('node', 'Node.js', '#5FA04E', 'nodedotjs', '#16202A'), ('express', 'Express', '#444C56', 'express'),
+    ('python', 'Python', '#3776AB', 'python'), ('django', 'Django', '#0F5132', 'django'),
+    ('postgresql', 'PostgreSQL', '#4169E1', 'postgresql'), ('mysql', 'MySQL', '#3E6E93', 'mysql'),
+    ('mariadb', 'MariaDB', '#1F5F73', 'mariadb'),
+    ('react', 'React', '#61DAFB', 'react', '#16202A'), ('javascript', 'JavaScript', '#F7DF1E', 'javascript', '#16202A'),
+    ('firebase', 'Firebase', '#DD2C00', 'firebase'), ('gemini', 'Gemini API', '#7A5FA8', 'googlegemini'),
+    ('aws', 'AWS', '#3B4A5E', 'amazonwebservices'), ('git', 'Git', '#D9362A', 'git'),
+    ('claude', 'Claude Code', '#B85A3C', 'claude'),
+    ('notion', 'Portfolio', '#444C56', 'notion'), ('gmail', 'Gmail', '#D93025', 'gmail'),
+]
 
 if __name__ == '__main__':
     os.makedirs(OUT, exist_ok=True)
-    header()
-    button('btn-appstore.svg', 'App Store', hot=True)
-    button('btn-play.svg', 'Google Play', hot=True)
-    button('btn-notion.svg', '포트폴리오')
-    button('btn-mail.svg', '이메일')
-    watch()
-    stack()
-    card('p-sign.svg', '2024.08 — 12 · 6인 팀 졸업작품', '수어 번역 안경',
-         '수어를 글자와 음성으로 바꾸는 웨어러블 장치',
-         ['인식 결과를 보여 주고 읽어 주는 Android 앱', 'AI 활용 우수사례 경진대회 은상'],
-         ['Android', 'TTS'], '포트폴리오 →')
-    card('p-stock.svg', '2025.08 — 10 · 6인 팀', '주가 이슈 트래커',
-         '뉴스와 시세를 모아 급등락 종목을 분석',
-         ['뉴스 감성 분석 · 키워드 추출', 'Gemini 분석 결과를 JSON으로 만드는 모듈'],
-         ['Python', 'Gemini API'], '코드 →')
-    card('p-safety.svg', '2025.11 — 12 · 팀 프로젝트', '안전 진단 관리 시스템',
-         '전동휠체어 충전기 점검 관리 시스템',
-         ['점검기관 · 점검항목 담당, 점검일지 공동 개발', '요구사항 · 테이블 정의서 작성 주도'],
-         ['OutSystems'], '포트폴리오 →')
-    card('p-scenee.svg', '2025.05 — 06 · 3인 팀', 'Scenee',
-         '작품을 찾고 리뷰를 남기는 OTT 웹사이트',
-         ['1시간 뒤 만료되는 1회용 토큰으로', '비밀번호 재설정, bcrypt로 비밀번호 저장'],
-         ['Node.js', 'MariaDB'], '코드 →')
+    banner()
+    for x in BADGES:
+        badge('badge-' + x[0], *x[1:])
+    card('p-swim', '2025.12 ~ 현재 · 2인 팀', 'Swimming Starter',
+         '수영 인터벌 타이머 · 커뮤니티 앱', '관리자 웹 주 개발, 앱 · 서버 공동 개발')
+    card('p-safety', '2025.11 ~ 12 · 팀 프로젝트', '안전 진단 관리 시스템',
+         '전동휠체어 충전기 점검 관리', '점검기관 · 점검항목 기능 개발')
+    card('p-rpa', '미니프로젝트 2건', 'RPA 업무 자동화',
+         '이미지 분석 메일, 판매실적 리포트 자동화', 'Brity RPA와 GPT API로 구현')
+    card('p-stock', '2025.08 ~ 10 · 6인 팀', '주가 이슈 트래커',
+         '뉴스와 시세로 급등락 종목 분석', '뉴스 감성 분석 · Gemini 분석 모듈')
+    card('p-scenee', '2025.05 ~ 06 · 3인 팀', 'Scenee',
+         '작품을 찾고 리뷰를 남기는 OTT 웹', '1회용 토큰 비밀번호 재설정')
+    card('p-sign', '2024.08 ~ 12 · 6인 팀 졸업작품', '수어 번역 안경',
+         '수어를 글자와 음성으로 바꾸는 안경', 'Android 앱 개발 · 경진대회 은상')
     print('ok')
