@@ -83,9 +83,9 @@ def font_css():
     return ''.join(rules)
 
 
-def save(name, body, W, H, r=18):
+def save(name, body, W, H, r=18, css=''):
     svg = (f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}">'
-           f'<style>{font_css()}</style>'
+           f'<style>{font_css()}{css}</style>'
            f'<defs><clipPath id="r"><rect width="{W}" height="{H}" rx="{r}"/></clipPath></defs>'
            f'<g clip-path="url(#r)">{body}</g></svg>')
     with open(os.path.join(OUT, name + '.svg'), 'w', encoding='utf-8') as f:
@@ -100,6 +100,62 @@ def banner():
          t(W / 2, 214, '이용범', 150, INK, 800, anchor='middle', spacing=-6),
          t(W / 2, 278, 'Flutter · Android Developer', 32, INK, 500, anchor='middle', spacing=-0.5)]
     save('banner', ''.join(b), W, H)
+
+
+def scene():
+    """웹 · 앱 · 워치 · 서버가 이어진 그림. 특정 앱 화면이 아닌 일반 화면으로 그린다."""
+    W, H = 1200, 540
+    CORAL, YELLOW, GREEN, BLUE, PALE = '#FF7A59', '#FFD25E', '#3CC98E', '#3B82F6', '#DCE9F2'
+
+    def rect(x, y, w, h, r, f, extra=''):
+        return f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="{r}" fill="{f}" {extra}/>'
+
+    b = [rect(0, 0, W, H, 0, SKY), f'<circle cx="600" cy="262" r="250" fill="#B7E2FC"/>',
+         rect(0, 430, W, 110, 0, INK)]
+    # 기기 사이를 오가는 데이터
+    for i, (x1, x2, y) in enumerate(((418, 502, 230), (698, 786, 230), (698, 966, 108))):
+        b.append(f'<line x1="{x1}" y1="{y}" x2="{x2}" y2="{y}" stroke="{INK}" stroke-width="4" stroke-linecap="round" stroke-dasharray="1 13"/>')
+        b.append(f'<circle cx="{x1}" cy="{y}" r="8" fill="{CORAL}"><animate attributeName="cx" values="{x1};{x2};{x1}" dur="{3 + i}s" repeatCount="indefinite"/></circle>')
+    # 노트북: 관리자 웹
+    b += [rect(82, 176, 336, 232, 16, INK), rect(96, 190, 308, 204, 6, PAPER),
+          rect(96, 190, 62, 204, 6, PALE)]
+    b += [rect(110, 208 + i * 26, 34, 9, 4.5, BLUE if i == 0 else '#A9C0D0') for i in range(4)]
+    for i, c in enumerate((BLUE, GREEN, YELLOW)):
+        b += [rect(174 + i * 74, 206, 64, 42, 7, PALE), rect(184 + i * 74, 217, 24, 7, 3.5, c), rect(184 + i * 74, 231, 40, 6, 3, '#A9C0D0')]
+    for i, h in enumerate((44, 70, 56, 92, 78, 108)):
+        b.append(rect(178 + i * 36, 380 - h, 22, h, 4, CORAL if i == 5 else BLUE))
+    b.append(f'<path d="M50 408H450L434 430H66Z" fill="#33434F"/>')
+    # 휴대폰: 앱
+    b.append('<g transform="translate(48 6.8) scale(.92)">')
+    b += [rect(494, 40, 212, 420, 36, INK), rect(506, 52, 188, 396, 26, PAPER), rect(566, 62, 68, 14, 7, INK),
+          f'<circle cx="536" cy="106" r="14" fill="{CORAL}"/>', rect(560, 94, 70, 9, 4.5, INK), rect(560, 109, 46, 7, 3.5, '#A9C0D0'),
+          rect(522, 134, 156, 116, 16, BLUE),
+          '<path d="M536 222L562 200L586 210L614 176L638 188L664 156" fill="none" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>',
+          f'<circle cx="664" cy="156" r="8" fill="{YELLOW}"/>',
+          rect(522, 262, 73, 62, 14, '#FFE3DB'), rect(605, 262, 73, 62, 14, '#D8F4E7'),
+          f'<circle cx="546" cy="284" r="9" fill="{CORAL}"/>', rect(536, 302, 42, 7, 3.5, INK),
+          f'<circle cx="629" cy="284" r="9" fill="{GREEN}"/>', rect(619, 302, 42, 7, 3.5, INK),
+          rect(522, 338, 156, 44, 14, PALE), rect(536, 350, 20, 20, 6, YELLOW), rect(566, 351, 72, 7, 3.5, INK), rect(566, 364, 48, 6, 3, '#A9C0D0')]
+    for i in range(4):
+        b.append(f'<circle cx="{540 + i * 40}" cy="418" r="8" fill="{BLUE if i == 0 else '#BCCFDB'}"/>')
+    b.append('</g>')
+    # 워치
+    b += [rect(812, 126, 76, 86, 16, CORAL), rect(812, 316, 76, 114, 16, CORAL),
+          f'<circle cx="850" cy="264" r="76" fill="{INK}"/>', rect(924, 252, 12, 24, 5, INK),
+          f'<circle cx="850" cy="264" r="54" fill="none" stroke="#33434F" stroke-width="11"/>',
+          f'<circle cx="850" cy="264" r="54" fill="none" stroke="{GREEN}" stroke-width="11" stroke-linecap="round" stroke-dasharray="238 340" transform="rotate(-90 850 264)"/>',
+          f'<path class="p" d="M850 286C824 268 828 246 841 246C847 246 850 251 850 254C850 251 853 246 859 246C872 246 876 268 850 286Z" fill="{CORAL}"/>']
+    # 서버
+    for i in range(4):
+        y = 101 + i * 85
+        b += [rect(966, y, 170, 74, 12, INK), rect(1034, y + 30, 84, 6, 3, '#4A5E6C'), rect(1034, y + 43, 58, 6, 3, '#4A5E6C')]
+        for j, c in enumerate((GREEN, YELLOW)):
+            b.append(f'<circle cx="{990 + j * 22}" cy="{y + 37}" r="6.5" fill="{c}"><animate attributeName="opacity" values="1;.3;1" dur="{1.6 + i * .5 + j * .3:.1f}s" repeatCount="indefinite"/></circle>')
+    for cx, lab in ((250, 'Web'), (600, 'App'), (850, 'Watch'), (1051, 'Server')):
+        b.append(t(cx, 502, lab, 32, PAPER, 700, anchor='middle', spacing=-0.5))
+    save('scene', ''.join(b), W, H,
+         css='.p{transform-origin:850px 266px;animation:p 1.2s ease-in-out infinite}@keyframes p{50%{transform:scale(1.16)}}'
+             '@media (prefers-reduced-motion:reduce){.p{animation:none}}')
 
 
 def badge(name, label, color, icon, fg='#FFFFFF'):
@@ -142,6 +198,7 @@ BADGES = [
 if __name__ == '__main__':
     os.makedirs(OUT, exist_ok=True)
     banner()
+    scene()
     for x in BADGES:
         badge('badge-' + x[0], *x[1:])
     card('p-swim', '2025.12 ~ 현재 · 2인 팀', 'Swimming Starter',
